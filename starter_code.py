@@ -4,6 +4,46 @@ Complete the recursive functions below to analyze the compromised file system.
 """
 
 import os
+def linear_search(data, target):
+    """
+    Sequentially search for target in data.
+    Returns index if found, else -1.
+    """
+    for i, item in enumerate(data):
+        if item == target:
+            return i
+    return -1
+
+def binary_search_iterative(data, target):
+    """
+    Iteratively search for target in sorted data using binary search.
+    Returns index if found, else -1.
+    """
+    left, right = 0, len(data) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if data[mid] == target:
+            return mid
+        elif data[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+
+def binary_search_recursive(data, target, left, right):
+    """
+    Recursively search for target in sorted data using binary search.
+    Returns index if found, else -1.
+    """
+    if left > right:
+        return -1
+    mid = (left + right) // 2
+    if data[mid] == target:
+        return mid
+    elif data[mid] < target:
+        return binary_search_recursive(data, target, mid + 1, right)
+    else:
+        return binary_search_recursive(data, target, left, mid - 1)
 
 # ============================================================================
 # PART 1: RECURSION WARM-UPS
@@ -39,7 +79,6 @@ def sum_list(numbers):
 # print(f"  sum_list([1, 2, 3, 4]) = {sum_list([1, 2, 3, 4])} (expected: 10)")
 # print(f"  sum_list([]) = {sum_list([])} (expected: 0)")
 # print(f"  sum_list([5, 5, 5]) = {sum_list([5, 5, 5])} (expected: 15)")
-
 
 def count_even(numbers):
     """
@@ -181,6 +220,65 @@ def find_infected_files(directory_path, extension=".encrypted"):
 # TESTING & BENCHMARKING
 # ============================================================================
 
+import random
+import time
+
+def benchmark_all_datasets():
+    """
+    Benchmark all three search algorithms on various datasets.
+    Searches for 100 randomly selected targets and measures performance,
+    including sort time for unsorted datasets.
+    """
+    import random
+    import time
+    
+    # Test datasets
+    datasets = {
+        "Small (100 items)": list(range(100)),
+        "Medium (1000 items)": list(range(1000)),
+        "Large (10000 items)": list(range(10000)),
+    }
+    
+    print("\n" + "="*70)
+    print("BENCHMARK: Search Algorithm Performance")
+    print("="*70)
+    
+    for dataset_name, data in datasets.items():
+        print(f"\n{dataset_name}:")
+        print("-" * 70)
+        
+        # Generate 100 random targets
+        num_searches = 100
+        targets = [random.randint(0, len(data) - 1) for _ in range(num_searches)]
+        
+        # 1. Linear Search (unsorted)
+        start = time.time()
+        results = [linear_search(data, target) for target in targets]
+        linear_time = time.time() - start
+        print(f"  Linear Search (unsorted): {linear_time:.6f}s for {num_searches} searches")
+        
+        # 2. Binary Search Iterative (with sort)
+        start = time.time()
+        sorted_data = sorted(data)
+        sort_time = time.time() - start
+        start = time.time()
+        results = [binary_search_iterative(sorted_data, target) for target in targets]
+        binary_iter_time = time.time() - start
+        total_binary_iter = sort_time + binary_iter_time
+        print(f"  Binary Search Iterative: {binary_iter_time:.6f}s (+ {sort_time:.6f}s sort = {total_binary_iter:.6f}s total)")
+        
+        # 3. Binary Search Recursive (with sort)
+        start = time.time()
+        results = [binary_search_recursive(sorted_data, target, 0, len(sorted_data) - 1) for target in targets]
+        binary_rec_time = time.time() - start
+        total_binary_rec = sort_time + binary_rec_time
+        print(f"  Binary Search Recursive: {binary_rec_time:.6f}s (+ {sort_time:.6f}s sort = {total_binary_rec:.6f}s total)")
+        
+        # Summary
+        print(f"\n  Summary:")
+        print(f"    Fastest: Binary Search Iterative" if binary_iter_time < linear_time else f"    Fastest: Linear Search")
+        print(f"    Speedup: {linear_time / min(binary_iter_time, linear_time):.2f}x")
+
 
 if __name__ == "__main__":
     print("RECURSION ASSIGNMENT - STARTER CODE")
@@ -205,6 +303,5 @@ if __name__ == "__main__":
     ## 5. Determine how many files were corrupted by department (Finance, HR, and Sales)
     
 
-
-    
-    print("\n⚠ Uncomment the test functions in the main block to run tests!")
+    ## 6. Uncomment to run benchmarks on all datasets
+    benchmark_all_datasets()
